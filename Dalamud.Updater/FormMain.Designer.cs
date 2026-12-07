@@ -77,7 +77,7 @@ namespace Dalamud.Updater
             this.buttonInject.Location = new System.Drawing.Point(5, 433);
             this.buttonInject.Margin = new System.Windows.Forms.Padding(5);
             this.buttonInject.Name = "buttonInject";
-            this.buttonInject.Size = new System.Drawing.Size(486, 163);
+            this.buttonInject.Size = new System.Drawing.Size(410, 163);
             this.buttonInject.TabIndex = 0;
             this.buttonInject.Text = "주입";
             this.buttonInject.UseVisualStyleBackColor = true;
@@ -197,7 +197,7 @@ namespace Dalamud.Updater
             this.toolStripStatusLabel1});
             this.statusStrip1.Location = new System.Drawing.Point(8, 667);
             this.statusStrip1.Name = "statusStrip1";
-            this.statusStrip1.Size = new System.Drawing.Size(496, 46);
+            this.statusStrip1.Size = new System.Drawing.Size(420, 46);
             this.statusStrip1.SizingGrip = false;
             this.statusStrip1.TabIndex = 13;
             this.statusStrip1.Text = "statusStrip1";
@@ -216,13 +216,13 @@ namespace Dalamud.Updater
             // 
             // label1
             // 
-            this.label1.AutoSize = true;
+            this.label1.AutoSize = false;
             this.label1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.label1.Font = new System.Drawing.Font("Microsoft YaHei UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label1.ForeColor = System.Drawing.Color.Crimson;
             this.label1.Location = new System.Drawing.Point(3, 56);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(480, 44);
+            this.label1.Size = new System.Drawing.Size(480, 70);
             this.label1.TabIndex = 14;
             this.label1.Text = "자동 주입 시 검은 화면이 뜨면 지연 시간을 늘려보세요.";
             this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -256,7 +256,7 @@ namespace Dalamud.Updater
             this.checkboxTableLayout.RowCount = 2;
             this.checkboxTableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 36F));
             this.checkboxTableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 36F));
-            this.checkboxTableLayout.Size = new System.Drawing.Size(486, 100);
+            this.checkboxTableLayout.Size = new System.Drawing.Size(410, 100);
             this.checkboxTableLayout.TabIndex = 16;
             // 
             // delayFlowLayout
@@ -267,7 +267,7 @@ namespace Dalamud.Updater
             this.delayFlowLayout.Dock = System.Windows.Forms.DockStyle.Top;
             this.delayFlowLayout.Location = new System.Drawing.Point(3, 3);
             this.delayFlowLayout.Name = "delayFlowLayout";
-            this.delayFlowLayout.Size = new System.Drawing.Size(480, 50);
+            this.delayFlowLayout.Size = new System.Drawing.Size(404, 50);
             this.delayFlowLayout.TabIndex = 17;
             // 
             // versionTableLayout
@@ -282,7 +282,7 @@ namespace Dalamud.Updater
             this.versionTableLayout.Name = "versionTableLayout";
             this.versionTableLayout.RowCount = 1;
             this.versionTableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.versionTableLayout.Size = new System.Drawing.Size(490, 52);
+            this.versionTableLayout.Size = new System.Drawing.Size(414, 52);
             this.versionTableLayout.TabIndex = 18;
             // 
             // mainTableLayout
@@ -308,7 +308,7 @@ namespace Dalamud.Updater
             this.mainTableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.mainTableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.mainTableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
-            this.mainTableLayout.Size = new System.Drawing.Size(360, 540);
+            this.mainTableLayout.Size = new System.Drawing.Size(404, 604);
             this.mainTableLayout.TabIndex = 19;
             // 
             // labelVersion
@@ -329,7 +329,7 @@ namespace Dalamud.Updater
             this.buttonCheckForUpdate.Location = new System.Drawing.Point(5, 52);
             this.buttonCheckForUpdate.Margin = new System.Windows.Forms.Padding(5);
             this.buttonCheckForUpdate.Name = "buttonCheckForUpdate";
-            this.buttonCheckForUpdate.Size = new System.Drawing.Size(486, 64);
+            this.buttonCheckForUpdate.Size = new System.Drawing.Size(410, 64);
             this.buttonCheckForUpdate.TabIndex = 0;
             this.buttonCheckForUpdate.Text = "업데이트 확인";
             this.buttonCheckForUpdate.UseVisualStyleBackColor = true;
@@ -345,7 +345,7 @@ namespace Dalamud.Updater
             this.comboBoxFFXIV.Location = new System.Drawing.Point(5, 158);
             this.comboBoxFFXIV.Margin = new System.Windows.Forms.Padding(5);
             this.comboBoxFFXIV.Name = "comboBoxFFXIV";
-            this.comboBoxFFXIV.Size = new System.Drawing.Size(486, 45);
+            this.comboBoxFFXIV.Size = new System.Drawing.Size(410, 45);
             this.comboBoxFFXIV.TabIndex = 2;
             this.comboBoxFFXIV.Click += new System.EventHandler(this.comboBoxFFXIV_Clicked);
             // 
@@ -362,21 +362,21 @@ namespace Dalamud.Updater
             this.delayTableLayout.RowCount = 2;
             this.delayTableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.delayTableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.delayTableLayout.Size = new System.Drawing.Size(486, 100);
+            this.delayTableLayout.Size = new System.Drawing.Size(410, 130);
             this.delayTableLayout.TabIndex = 19;
             // 
             // FormMain
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(15F, 37F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(300, 540);
+            this.ClientSize = new System.Drawing.Size(420, 620);
             this.Controls.Add(this.mainTableLayout);
             this.Controls.Add(this.statusStrip1);
             this.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
             this.MinimizeBox = false;
-            this.MinimumSize = new System.Drawing.Size(300, 540);
+            this.MinimumSize = new System.Drawing.Size(420, 620);
             this.Name = "FormMain";
             this.Padding = new System.Windows.Forms.Padding(8);
             this.Text = "Dalamud 업데이터";
