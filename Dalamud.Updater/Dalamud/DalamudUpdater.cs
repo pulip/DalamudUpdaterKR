@@ -15,6 +15,7 @@ using System.Windows;
 using Dalamud.Updater;
 using Newtonsoft.Json;
 using Serilog;
+using SharpCompress.Archives;
 using SharpCompress.Archives.SevenZip;
 using SharpCompress.Common;
 using SharpCompress.Readers;
@@ -464,14 +465,11 @@ namespace XIVLauncher.Common.Dalamud
             }
             else if (version.DownloadUrl.EndsWith("7z", StringComparison.OrdinalIgnoreCase))
             {
-                using (var archive = SevenZipArchive.Open(downloadPath))
+                using (var archive = SevenZipArchive.OpenArchive(downloadPath, new ReaderOptions()))
                 {
-                    var reader = archive.ExtractAllEntries();
-                    while (reader.MoveToNextEntry())
-                    {
-                        if (!reader.Entry.IsDirectory)
-                            reader.WriteEntryToDirectory(addonPath.FullName, new ExtractionOptions() { ExtractFullPath = true, Overwrite = true });
-                    }
+                    archive.WriteToDirectory(
+                        addonPath.FullName,
+                        new ExtractionOptions { ExtractFullPath = true, Overwrite = true, CheckCrc = true });
                 }
             }
             else

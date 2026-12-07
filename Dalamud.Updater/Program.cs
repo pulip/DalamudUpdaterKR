@@ -21,25 +21,8 @@ namespace Dalamud.Updater
         static void Main()
         {
             string[] strArgs = Environment.GetCommandLineArgs();
-            if (!IsAdministrator())
-            {
-                // Restart and run as admin
-                var exeName = Process.GetCurrentProcess().MainModule.FileName;
-                ProcessStartInfo startInfo = new ProcessStartInfo(exeName);
-                startInfo.Verb = "runas";
-                var args = strArgs.Skip(1).ToList();
-                //if (strArgs.Length >= 2 && strArgs[1].Equals("-startup"))
-                //{
-                //    startInfo.Arguments = "-startup";
-                //}
-                args.Add("-no_mutex");
-                startInfo.Arguments = string.Join(" ", args);
-                startInfo.WorkingDirectory = Directory.GetParent(Assembly.GetExecutingAssembly().Location).FullName;
-                Process.Start(startInfo);
-                //Thread.Sleep(10000);
-                Application.Exit();
-                return;
-            }
+            // KR portable build: run unelevated. Dalamud's boot handles the game ACL fix itself,
+            // so the original self-elevation (runas) is unnecessary and blocks automated use.
             if (!strArgs.Contains("-no_mutex") && ProcessMutexInstance()) {
                 //MessageBox.Show("Exists!");
                 Application.Exit();

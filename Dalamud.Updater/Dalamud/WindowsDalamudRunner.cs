@@ -38,6 +38,15 @@ public static class WindowsDalamudRunner
             CreateNoWindow = true
         };
 
+        // Portable: run the injection helper on the bundled runtime instead of relying on a
+        // machine-wide .NET install. Dalamud.Boot.dll finds the same folder on its own.
+        if (!string.IsNullOrWhiteSpace(startInfo.RuntimeDirectory) &&
+            Directory.Exists(startInfo.RuntimeDirectory))
+        {
+            psi.EnvironmentVariables["DOTNET_ROOT"] = startInfo.RuntimeDirectory;
+            psi.EnvironmentVariables["DOTNET_MULTILEVEL_LOOKUP"] = "0";
+        }
+
         foreach (var keyValuePair in environment)
         {
             if (psi.EnvironmentVariables.ContainsKey(keyValuePair.Key))

@@ -17,6 +17,8 @@ namespace Dalamud.Updater
         public bool? AutoStart { get; set; } = null;
         public double? InjectDelaySeconds { get; set; } = null;
         public bool? SafeMode { get; set; } = null; 
+        // Check pulip/dalamud-distrib on startup (falls back to the local build).
+        public bool? AutoUpdate { get; set; } = true;
 
         private static readonly JsonSerializerSettings SerializerSettings = new()
         {

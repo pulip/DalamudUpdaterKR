@@ -12,6 +12,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using XIVLauncher.Common.Dalamud;
 
@@ -19,7 +20,7 @@ namespace Dalamud.Updater
 {
     public partial class FormMain : Form
     {
-        private const string UPDATEURL = "https://aonyx.ffxiv.wang/Updater/Release/VersionInfo";
+        // Dalamud packages come from KrDistribUpdater (pulip/dalamud-distrib).
         private const string OTTERHOME = """
             如需帮助或者反馈,请前往:
             https://file.bluefissure.com/FFXIV/Dalamud
@@ -53,21 +54,80 @@ namespace Dalamud.Updater
 
         private void CheckUpdate()
         {
-            isCheckingUpdate = true;
-            checkTimes++;
-            if (checkTimes == 8)
+            // KR portable build: always start from the local build in
+            // addon\Hooks\<version>\ so injection never waits on the network.
+            // A newer package from the KR distrib then replaces it in the
+            // background once it has been downloaded and verified.
+            var hooks = new DirectoryInfo(Path.Combine(this.addonDirectory.FullName, "Hooks"));
+            var versionDir = hooks.Exists
+                                 ? hooks.GetDirectories().OrderByDescending(d => d.LastWriteTimeUtc).FirstOrDefault()
+                                 : null;
+
+            if (versionDir is null)
             {
-                MessageBox.Show("点这么多遍干啥？", windowsTitle);
+                setStatus("addon\\Hooks\\<version>\\ 에 Dalamud 빌드를 넣어주세요");
             }
-            else if (checkTimes == 9)
+            else
             {
-                MessageBox.Show("还点？", windowsTitle);
+                var injector = new FileInfo(Path.Combine(versionDir.FullName, "Dalamud.Injector.exe"));
+                if (injector.Exists)
+                {
+                    this.dalamudUpdater.RunnerOverride = injector;
+                    SetDalamudVersion();
+                    setStatus("로컬 Dalamud: " + versionDir.Name);
+                }
+                else
+                {
+                    setStatus("Dalamud.Injector.exe 가 없습니다: " + versionDir.FullName);
+                }
             }
-            else if (checkTimes > 10)
+
+            if (this.config?.AutoUpdate == true)
+                StartDistribUpdate();
+        }
+
+        private void StartDistribUpdate()
+        {
+            var localVersion = getVersion();
+
+            Task.Run(async () =>
             {
-                MessageBox.Show("有问题你发日志，别搁这瞎几把点了", windowsTitle);
-            }
-            dalamudUpdater.Run();
+                // setStatus/SetDalamudVersion need a created window handle; the
+                // constructor kicks this off before the form is shown.
+                while (!this.IsHandleCreated && !this.IsDisposed)
+                    await Task.Delay(100).ConfigureAwait(false);
+
+                if (this.IsDisposed)
+                    return;
+
+                try
+                {
+                    setStatus("KR 업데이트 확인 중...");
+                    var updated = await KrDistribUpdater
+                                        .EnsureLatestAsync(this.addonDirectory, localVersion, setStatus)
+                                        .ConfigureAwait(false);
+
+                    if (updated == null)
+                    {
+                        setStatus("Dalamud 최신 상태");
+                        return;
+                    }
+
+                    var injector = new FileInfo(Path.Combine(updated.FullName, "Dalamud.Injector.exe"));
+                    if (!injector.Exists)
+                        throw new FileNotFoundException("Dalamud.Injector.exe was not extracted.",
+                                                        injector.FullName);
+
+                    this.dalamudUpdater.RunnerOverride = injector;
+                    SetDalamudVersion();
+                    setStatus("KR Dalamud 업데이트 완료: " + updated.Name);
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning(ex, "[KR] Distrib update failed; keeping the local build");
+                    setStatus("업데이트 확인 실패 - 로컬 빌드 사용");
+                }
+            });
         }
 
         private Version GetUpdaterVersion()
@@ -78,7 +138,7 @@ namespace Dalamud.Updater
         private string getVersion()
         {
             var rgx = new Regex(@"^\d+\.\d+\.\d+\.\d+$");
-            var stgRgx = new Regex(@"^\d+\.\d+\.\d+\.\d+-\d*-[\da-zA-Z]{9}$");
+            var stgRgx = new Regex(@"^\d+\.\d+\.\d+\.\d+-\d*-[\da-fA-F]{7,40}$");
             var di = new DirectoryInfo(Path.Combine(addonDirectory.FullName, "Hooks"));
             var version = new Version("0.0.0.0");
             if (!di.Exists)
@@ -110,7 +170,6 @@ namespace Dalamud.Updater
         {
             InitLogging();
             InitializeComponent();
-            InitializePIDCheck();
             InitializeDeleteShit();
             dalamudLoadingOverlay = new DalamudLoadingOverlay(this);
             dalamudLoadingOverlay.OnProgressBar += setProgressBar;
@@ -148,6 +207,7 @@ namespace Dalamud.Updater
             SetDalamudVersion();
 
             CheckUpdate();
+            InitializePIDCheck();
         }
 
         private void DalamudUpdater_OnUpdateEvent(DalamudUpdater.DownloadState value)
@@ -218,41 +278,7 @@ namespace Dalamud.Updater
 
         private void InitializeDeleteShit()
         {
-            var shitConfig = Path.Combine(Directory.GetCurrentDirectory(), "Dalamud.Updater.exe.config");
-            if (File.Exists(shitConfig))
-            {
-                File.Delete(shitConfig);
-            }
-
-            var shitInjector = Path.Combine(Directory.GetCurrentDirectory(), "Dalamud.Injector.exe");
-            if (File.Exists(shitInjector))
-            {
-                File.Delete(shitInjector);
-            }
-
-            var shitDalamud = Path.Combine(Directory.GetCurrentDirectory(), "6.3.0.9");
-            if (Directory.Exists(shitDalamud))
-            {
-                Directory.Delete(shitDalamud, true);
-            }
-
-            var shitUIRes = Path.Combine(Directory.GetCurrentDirectory(), "XIVLauncher", "dalamudAssets", "UIRes");
-            if (Directory.Exists(shitUIRes))
-            {
-                Directory.Delete(shitUIRes, true);
-            }
-
-            var shitAddon = Path.Combine(Directory.GetCurrentDirectory(), "addon");
-            if (Directory.Exists(shitAddon))
-            {
-                Directory.Delete(shitAddon, true);
-            }
-
-            var shitRuntime = Path.Combine(Directory.GetCurrentDirectory(), "runtime");
-            if (Directory.Exists(shitRuntime))
-            {
-                Directory.Delete(shitRuntime, true);
-            }
+            // KR portable build: never delete files from the current working directory.
         }
 
         private void InitializePIDCheck()
@@ -269,14 +295,11 @@ namespace Dalamud.Updater
                         //    return !process.MainWindowTitle.Contains("FINAL FANTASY XIV");
                         //}).ToList().ConvertAll(process => process.Id.ToString()).ToArray();
                         //为什么我开了FF检测不到啊.jpg
-                        var newPidList = Process.GetProcesses().Where(process =>
-                        {
-                            if (process.ProcessName == "ffxiv_dx11" || process.ProcessName == "ffxiv")
-                            {
-                                return !process.MainWindowTitle.Contains("FINAL FANTASY XIV");
-                            }
-                            return false;
-                        }).ToList().ConvertAll(process => process.Id.ToString()).ToArray();
+                        // KR/global: the game window title contains "FINAL FANTASY XIV", so the old
+                        // title-based filter hid the game. Just take every ffxiv_dx11 process.
+                        var newPidList = Process.GetProcessesByName("ffxiv_dx11")
+                                                .Select(process => process.Id.ToString())
+                                                .ToArray();
                         var newHash = String.Join(", ", newPidList).GetHashCode();
                         var oldPidList = this.comboBoxFFXIV.Items.Cast<Object>().Select(item => item.ToString()).ToArray();
                         var oldHash = String.Join(", ", oldPidList).GetHashCode();
@@ -339,87 +362,7 @@ namespace Dalamud.Updater
 
         private void UpdateSelf()
         {
-            AutoUpdater.ApplicationExitEvent += () =>
-            {
-                this.Text = @"Closing application...";
-                Thread.Sleep(5000);
-                this.Dispose();
-                this.DalamudUpdaterIcon.Dispose();
-                Application.Exit();
-            };
-            //AutoUpdater.CheckForUpdateEvent += AutoUpdaterOnCheckForUpdateEvent;
-            AutoUpdater.InstalledVersion = GetUpdaterVersion();
-            AutoUpdater.ShowRemindLaterButton = false;
-            AutoUpdater.ShowSkipButton = false;
-            AutoUpdater.UpdateMode = Mode.Normal;
-            try
-            {
-                AutoUpdater.ParseUpdateInfoEvent += (args) =>
-                {
-                    try
-                    {
-#if false
-                        var json = JsonConvert.DeserializeObject<VersionInfo>(File.ReadAllText(@"D:\Code\ottercorp\version.txt"), new JsonSerializerSettings
-                        {
-                            TypeNameHandling = TypeNameHandling.All,
-                            TypeNameAssemblyFormatHandling = TypeNameAssemblyFormatHandling.Simple,
-                            Formatting = Formatting.Indented,
-                            NullValueHandling = NullValueHandling.Ignore,
-
-                        });
-#else
-                        var json = JsonConvert.DeserializeObject<VersionInfo>(args.RemoteData, new JsonSerializerSettings
-                        {
-                            TypeNameHandling = TypeNameHandling.All,
-                            TypeNameAssemblyFormatHandling = TypeNameAssemblyFormatHandling.Simple,
-                            Formatting = Formatting.Indented,
-                            NullValueHandling = NullValueHandling.Ignore,
-                        });
-#endif
-                        if (json.Version == null || json.DownloadUrl == null)
-                        {
-                            throw new Exception($"远程版本配置文件错误:\n {args.RemoteData}");
-                        }
-
-                        json.ChangeLog ??= "https://bbs.tggfl.com/topic/32/dalamud-%E5%8D%AB%E6%9C%88%E6%A1%86%E6%9E%B6";
-                        args.UpdateInfo = new UpdateInfoEventArgs
-                        {
-                            CurrentVersion = json.Version,
-                            ChangelogURL = json.ChangeLog,
-                            DownloadURL = json.DownloadUrl,
-                        };
-                        if (json.Config != null && this.config != null)
-                        {
-                            var type = typeof(Config);
-                            foreach (var property in type.GetProperties())
-                            {
-                                //if (property.Name.Equals())
-                                var remoteValue = property.GetValue(json.Config, null);
-                                if (remoteValue != null)
-                                {
-                                    property.SetValue(this.config, remoteValue);
-                                    Log.Information($"Change config {property.Name} value: {property.GetValue(this.config)} -> {remoteValue}");
-                                }
-                            }
-                            this.checkBoxSafeMode.Invoke(UpdateFormConfig);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show($"{ex.Message}\n{OTTERHOME}", "程序启动版本检查失败",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Error);
-                    }
-                };
-                //AutoUpdater.ShowUpdateForm();
-                AutoUpdater.Start(UPDATEURL);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"{ex.Message}\n{OTTERHOME}", "程序启动版本检查失败",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-            }
+            // KR portable build: no launcher self-update (it would pull the CN launcher).
         }
 
 
@@ -510,21 +453,16 @@ namespace Dalamud.Updater
             Process.Start("https://qun.qq.com/qqweb/qunpro/share?_wv=3&_wwv=128&inviteCode=CZtWN&from=181074&biz=ka&shareSource=5");
         }
 
-        public readonly string RoamingPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XIVLauncherCN");
+        // KR portable: keep all data next to the launcher instead of %APPDATA%.
+        public readonly string RoamingPath = Path.Combine(
+            Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? Environment.CurrentDirectory,
+            "data");
 
         private void DeleteLink()
         {
-            DeleteSymbolicLink(RoamingPath);
-
-            foreach (var file in Directory.GetFiles(RoamingPath, "*.*", SearchOption.AllDirectories))
-            {
-                DeleteSymbolicLink(file);
-            }
-
-            foreach (var directory in Directory.GetDirectories(RoamingPath, "*", SearchOption.AllDirectories))
-            {
-                DeleteSymbolicLink(directory);
-            }
+            // KR portable build: this used to wipe every reparse point under RoamingPath (a CN-only
+            // migration cleanup). A portable install may intentionally keep links (e.g. the .NET
+            // runtime junction next to Dalamud.Boot.dll), so leave them alone.
         }
 
         public void CheckPath()
@@ -579,9 +517,9 @@ namespace Dalamud.Updater
                 PluginDirectory = Path.Combine(RoamingPath, "installedPlugins"),
                 DefaultPluginDirectory = Path.Combine(RoamingPath, "devPlugins"),
                 RuntimeDirectory = runtimeDirectory.FullName,
-                AssetDirectory = this.dalamudUpdater.AssetDirectory.FullName,
+                AssetDirectory = Path.Combine(RoamingPath, "dalamudAssets"),
                 GameVersion = gameVerStr,
-                Language = "4",
+                Language = "Korean", // KR client (Dalamud ClientLanguage.Korean)
                 OptOutMbCollection = false,
                 WorkingDirectory = dalamudPath,
                 DelayInitializeMs = injectDelay
