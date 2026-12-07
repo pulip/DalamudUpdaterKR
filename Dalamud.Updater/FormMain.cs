@@ -22,12 +22,8 @@ namespace Dalamud.Updater
     {
         // Dalamud packages come from KrDistribUpdater (pulip/dalamud-distrib).
         private const string OTTERHOME = """
-            如需帮助或者反馈,请前往:
-            https://file.bluefissure.com/FFXIV/Dalamud
-            https://github.com/ottercorp/Dalamud.Updater
-            https://aonyx.ffxiv.wang/
-            QQ频道:https://pd.qq.com/s/9ehyfcha3
-            QQ频道:https://pd.ottercorp.net
+            도움이 필요하거나 문제를 보고하려면:
+            https://github.com/pulip/DalamudUpdaterKR
             """;
 
         // private List<string> pidList = new List<string>();
@@ -46,7 +42,7 @@ namespace Dalamud.Updater
 
         private readonly DalamudUpdater dalamudUpdater;
 
-        public string windowsTitle = "獭纪委 v" + Assembly.GetExecutingAssembly().GetName().Version;
+        public string windowsTitle = "Dalamud 업데이터 v" + Assembly.GetExecutingAssembly().GetName().Version;
 
         private int checkTimes = 0;
         private int injectTimes = 0;
@@ -184,7 +180,7 @@ namespace Dalamud.Updater
             runtimeDirectory = new DirectoryInfo(Path.Combine(RoamingPath, "runtime"));
             assetDirectory = new DirectoryInfo(Path.Combine(RoamingPath, "dalamudAssets"));
             configDirectory = new DirectoryInfo(Path.Combine(RoamingPath));
-            //labelVersion.Text = string.Format("卫月版本 : {0}", getVersion());
+            //labelVersion.Text = string.Format("Dalamud 버전 : {0}", getVersion());
             string[] strArgs = Environment.GetCommandLineArgs();
             if (strArgs.Length >= 2 && strArgs[1].Equals("-startup"))
             {
@@ -193,7 +189,7 @@ namespace Dalamud.Updater
                 if (firstHideHint)
                 {
                     firstHideHint = false;
-                    this.DalamudUpdaterIcon.ShowBalloonTip(2000, "自启动成功", "放心，我会在后台偷偷干活的。", ToolTipIcon.Info);
+                    this.DalamudUpdaterIcon.ShowBalloonTip(2000, "자동 시작 완료", "백그라운드에서 실행 중입니다.", ToolTipIcon.Info);
                 }
             }
             dalamudUpdater = new DalamudUpdater(addonDirectory, runtimeDirectory, assetDirectory, configDirectory);
@@ -216,21 +212,21 @@ namespace Dalamud.Updater
             switch (value)
             {
                 case DalamudUpdater.DownloadState.Failed:
-                    MessageBox.Show("更新Dalamud失败", windowsTitle, MessageBoxButtons.YesNo);
-                    setStatus("更新Dalamud失败");
+                    MessageBox.Show("Dalamud 업데이트 실패", windowsTitle, MessageBoxButtons.YesNo);
+                    setStatus("Dalamud 업데이트 실패");
                     break;
                 case DalamudUpdater.DownloadState.Unknown:
-                    setStatus("未知错误");
+                    setStatus("알 수 없는 오류");
                     break;
                 case DalamudUpdater.DownloadState.NoIntegrity:
-                    setStatus("卫月与游戏不兼容");
+                    setStatus("Dalamud가 게임과 호환되지 않습니다");
                     break;
                 case DalamudUpdater.DownloadState.Done:
                     SetDalamudVersion();
-                    setStatus("更新成功");
+                    setStatus("업데이트 완료");
                     break;
                 case DalamudUpdater.DownloadState.Checking:
-                    setStatus("检查更新中...");
+                    setStatus("업데이트 확인 중...");
                     isCheckingUpdate = true;
                     break;
             }
@@ -238,7 +234,7 @@ namespace Dalamud.Updater
 
         public void SetDalamudVersion()
         {
-            var verStr = string.Format("卫月版本 : {0}", getVersion());
+            var verStr = string.Format("Dalamud 버전 : {0}", getVersion());
             if (this.labelVersion.InvokeRequired)
             {
                 Action<string> actionDelegate = (x) => { labelVersion.Text = x; };
@@ -289,12 +285,12 @@ namespace Dalamud.Updater
                 {
                     try
                     {
-                        if (this.isCheckingUpdate) throw new Exception("正在更新卫月...");
+                        if (this.isCheckingUpdate) throw new Exception("Dalamud 업데이트 중...");
                         //var newPidList = Process.GetProcessesByName("ffxiv_dx11").Where(process =>
                         //{
                         //    return !process.MainWindowTitle.Contains("FINAL FANTASY XIV");
                         //}).ToList().ConvertAll(process => process.Id.ToString()).ToArray();
-                        //为什么我开了FF检测不到啊.jpg
+                        // FF를 켰는데 왜 감지되지 않을까.jpg
                         // KR/global: the game window title contains "FINAL FANTASY XIV", so the old
                         // title-based filter hid the game. Just take every ffxiv_dx11 process.
                         var newPidList = Process.GetProcessesByName("ffxiv_dx11")
@@ -322,13 +318,13 @@ namespace Dalamud.Updater
                                             var pid = int.Parse(pidStr);
                                             if (Process.GetProcessById(pid).ProcessName != "ffxiv_dx11")
                                             {
-                                                this.DalamudUpdaterIcon.ShowBalloonTip(2000, "找不到游戏", $"进程{pid}不是dx11版FF。", ToolTipIcon.Warning);
+                                                this.DalamudUpdaterIcon.ShowBalloonTip(2000, "게임을 찾을 수 없음", $"프로세스 {pid}는 DX11 클라이언트가 아닙니다.", ToolTipIcon.Warning);
                                                 Log.Information("{pid} is not dx11", pid);
                                                 continue;
                                             }
                                             if (this.Inject(pid, (int)(this.config.InjectDelaySeconds * 1000)))
                                             {
-                                                this.DalamudUpdaterIcon.ShowBalloonTip(2000, "帮你注入了", $"帮你注入了进程{pid}，不用谢。", ToolTipIcon.Info);
+                                                this.DalamudUpdaterIcon.ShowBalloonTip(2000, "주입 완료", $"프로세스 {pid}에 주입했습니다.", ToolTipIcon.Info);
                                             }
                                         }
                                     }
@@ -382,7 +378,7 @@ namespace Dalamud.Updater
             if (firstHideHint)
             {
                 firstHideHint = false;
-                this.DalamudUpdaterIcon.ShowBalloonTip(2000, "小玩意挺会藏", "哎我藏起来了，单击托盘图标呼出程序界面。", ToolTipIcon.Info);
+                this.DalamudUpdaterIcon.ShowBalloonTip(2000, "트레이로 이동", "트레이 아이콘을 클릭하면 창이 다시 나타납니다.", ToolTipIcon.Info);
             }
         }
 
@@ -405,13 +401,13 @@ namespace Dalamud.Updater
             }
         }
 
-        private void 显示ToolStripMenuItem_Click(object sender, EventArgs e)
+        private void ShowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             //WindowState = FormWindowState.Normal;
             if (!this.Visible) this.Visible = true;
             this.Activate();
         }
-        private void 退出ToolStripMenuItem_Click(object sender, EventArgs e)
+        private void ExitToolStripMenuItem_Click(object sender, EventArgs e)
         {
             this.Dispose();
             //this.Close();
@@ -427,7 +423,7 @@ namespace Dalamud.Updater
                 var process = Process.GetProcessById(pid);
                 if (isInjected(process))
                 {
-                    var choice = MessageBox.Show("经检测存在 ffxiv_dx11.exe 进程，更新卫月需要关闭游戏，需要帮您代劳吗？", "关闭游戏",
+                    var choice = MessageBox.Show("ffxiv_dx11.exe가 실행 중입니다. Dalamud를 업데이트하려면 게임을 종료해야 합니다. 종료할까요?", "게임 종료",
                                     MessageBoxButtons.YesNo,
                                     MessageBoxIcon.Information);
                     if (choice == DialogResult.Yes)
@@ -450,7 +446,7 @@ namespace Dalamud.Updater
 
         private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            Process.Start("https://qun.qq.com/qqweb/qunpro/share?_wv=3&_wwv=128&inviteCode=CZtWN&from=181074&biz=ka&shareSource=5");
+            Process.Start("https://github.com/pulip/DalamudUpdaterKR");
         }
 
         // KR portable: keep all data next to the launcher instead of %APPDATA%.
@@ -555,7 +551,7 @@ namespace Dalamud.Updater
                 {
                     if (process.Modules[j].ModuleName == "ws2detour_x64.dll")
                     {
-                        MessageBox.Show("检测到使用网易UU加速器进程模式,有可能注入无反应。\n请使用路由模式。", windowsTitle, MessageBoxButtons.OK);
+                        MessageBox.Show("네트워크 가속기 프로세스 모드가 감지되었습니다. 주입이 되지 않을 수 있습니다.\n라우터 모드를 사용하세요.", windowsTitle, MessageBoxButtons.OK);
                     }
                 }
             }
@@ -578,10 +574,10 @@ namespace Dalamud.Updater
             catch (Exception ex)
             {
                 MessageBox.Show("""
-                    无法访问/打开进程
-                    1.请检查安全软件，将Dalamud程序以及相关目录加入白名单
-                    2.打开任务管理器，检查是否存在未完全退出且无响应的FFXIV进程,并尝试结束
-                    3.尝试重启电脑
+                    프로세스에 접근할 수 없습니다.
+                    1. 보안 프로그램에서 Dalamud와 관련 폴더를 예외 처리하세요.
+                    2. 작업 관리자에서 종료되지 않은 FFXIV 프로세스가 있는지 확인하고 종료하세요.
+                    3. PC를 다시 시작해 보세요.
 
                     """ + ex.Message, windowsTitle, MessageBoxButtons.YesNo);
                 return true;
@@ -596,11 +592,8 @@ namespace Dalamud.Updater
             if (process.ProcessName != "ffxiv_dx11")
             {
                 Log.Error("{pid} is not dx11", pid);
-                if (MessageBox.Show("此进程并非dx11版FFXIV,无法使用Dalamud。\n解决方法:\n点击确定使用浏览器查看 https://www.yuque.com/ffcafe/act/dx11", windowsTitle, MessageBoxButtons.YesNo) != DialogResult.Yes)
-                {
-                    Process.Start("https://www.yuque.com/ffcafe/act/dx11");
-                    return false;
-                }
+                MessageBox.Show("이 프로세스는 DX11 버전 FFXIV가 아니므로 Dalamud를 사용할 수 없습니다.", windowsTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
             }
             if (IsZombieProcess(pid)) {
                 return false;
@@ -617,7 +610,7 @@ namespace Dalamud.Updater
             Log.Information($"[Updater] dalamudUpdater.State:{dalamudUpdater.State}");
             if (dalamudUpdater.State == DalamudUpdater.DownloadState.NoIntegrity)
             {
-                if (MessageBox.Show("当前Dalamud版本可能与游戏不兼容,确定注入吗？", windowsTitle, MessageBoxButtons.YesNo) != DialogResult.Yes)
+                if (MessageBox.Show("현재 Dalamud 버전이 게임과 호환되지 않을 수 있습니다. 주입할까요?", windowsTitle, MessageBoxButtons.YesNo) != DialogResult.Yes)
                 {
                     return false;
                 }
@@ -641,19 +634,19 @@ namespace Dalamud.Updater
                 injectTimes++;
                 if (injectTimes == 3)
                 {
-                    MessageBox.Show("麻烦耐心等待更新完成 ^_^", "正在更新", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("업데이트가 끝날 때까지 기다려 주세요.", "업데이트 중", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 else if (checkTimes == 4)
                 {
-                    MessageBox.Show("都说了“麻烦”“耐心”“等待” ^_^##", "正在更新", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("조금만 기다려 주세요.", "업데이트 중", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 else if (checkTimes > 5)
                 {
-                    MessageBox.Show("憋点啦！ -_-##", "正在更新", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("연타하지 마세요!", "업데이트 중", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 else
                 {
-                    MessageBox.Show("请等更新完成之后再注入", "正在更新", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("업데이트가 끝난 뒤에 주입하세요.", "업데이트 중", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 return;
             }
@@ -671,14 +664,14 @@ namespace Dalamud.Updater
                 }
                 else
                 {
-                    MessageBox.Show("未能解析游戏进程ID", "找不到游戏",
+                    MessageBox.Show("게임 프로세스 ID를 해석하지 못했습니다.", "게임을 찾을 수 없음",
                                     MessageBoxButtons.OK,
                                     MessageBoxIcon.Error);
                 }
             }
             else
             {
-                MessageBox.Show("未选择游戏进程", "找不到游戏",
+                MessageBox.Show("게임 프로세스를 선택하지 않았습니다.", "게임을 찾을 수 없음",
                                 MessageBoxButtons.OK,
                                 MessageBoxIcon.Error);
             }
@@ -794,16 +787,16 @@ namespace Dalamud.Updater
         {
             if (IsSymbolicLink(path))
             {
-                // 检查路径是文件还是目录，然后删除
+                // 경로가 파일인지 디렉터리인지 확인한 뒤 삭제합니다.
                 if (Directory.Exists(path))
                 {
-                    // 如果是目录符号链接
+                    // 디렉터리 심볼릭 링크인 경우
                     Directory.Delete(path);
                     //Console.WriteLine($"Symbolic link directory '{path}' was deleted.");
                 }
                 else if (File.Exists(path))
                 {
-                    // 如果是文件符号链接
+                    // 파일 심볼릭 링크인 경우
                     File.Delete(path);
                     //Console.WriteLine($"Symbolic link file '{path}' was deleted.");
                 }

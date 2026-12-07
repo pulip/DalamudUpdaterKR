@@ -39,8 +39,8 @@ namespace Dalamud.Updater
             this.checkBoxAutoInject = new System.Windows.Forms.CheckBox();
             this.DalamudUpdaterIcon = new System.Windows.Forms.NotifyIcon(this.components);
             this.contextMenuStrip1 = new System.Windows.Forms.ContextMenuStrip(this.components);
-            this.显示ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.退出ToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.ShowToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.ExitToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.checkBoxAutoStart = new System.Windows.Forms.CheckBox();
             this.labelVer = new System.Windows.Forms.Label();
             this.delayLabel = new System.Windows.Forms.Label();
@@ -79,7 +79,7 @@ namespace Dalamud.Updater
             this.buttonInject.Name = "buttonInject";
             this.buttonInject.Size = new System.Drawing.Size(486, 163);
             this.buttonInject.TabIndex = 0;
-            this.buttonInject.Text = "注入灵魂";
+            this.buttonInject.Text = "주입";
             this.buttonInject.UseVisualStyleBackColor = true;
             this.buttonInject.Click += new System.EventHandler(this.ButtonInject_Click);
             // 
@@ -91,7 +91,7 @@ namespace Dalamud.Updater
             this.linkLabel1.Size = new System.Drawing.Size(169, 37);
             this.linkLabel1.TabIndex = 3;
             this.linkLabel1.TabStop = true;
-            this.linkLabel1.Text = "加入QQ频道";
+            this.linkLabel1.Text = "도움말 (GitHub)";
             this.linkLabel1.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel1_LinkClicked);
             // 
             // checkBoxAutoInject
@@ -102,7 +102,7 @@ namespace Dalamud.Updater
             this.checkBoxAutoInject.Name = "checkBoxAutoInject";
             this.checkBoxAutoInject.Size = new System.Drawing.Size(237, 44);
             this.checkBoxAutoInject.TabIndex = 4;
-            this.checkBoxAutoInject.Text = "自动注入";
+            this.checkBoxAutoInject.Text = "자동 주입";
             this.checkBoxAutoInject.UseVisualStyleBackColor = true;
             this.checkBoxAutoInject.CheckedChanged += new System.EventHandler(this.checkBoxAutoInject_CheckedChanged);
             // 
@@ -110,7 +110,7 @@ namespace Dalamud.Updater
             // 
             this.DalamudUpdaterIcon.BalloonTipIcon = System.Windows.Forms.ToolTipIcon.Info;
             this.DalamudUpdaterIcon.BalloonTipText = "123";
-            this.DalamudUpdaterIcon.BalloonTipTitle = "卫月更新器";
+            this.DalamudUpdaterIcon.BalloonTipTitle = "Dalamud 업데이터";
             this.DalamudUpdaterIcon.ContextMenuStrip = this.contextMenuStrip1;
             this.DalamudUpdaterIcon.Icon = ((System.Drawing.Icon)(resources.GetObject("DalamudUpdaterIcon.Icon")));
             this.DalamudUpdaterIcon.Text = "DalamudUpdater";
@@ -121,24 +121,24 @@ namespace Dalamud.Updater
             // 
             this.contextMenuStrip1.ImageScalingSize = new System.Drawing.Size(36, 36);
             this.contextMenuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.显示ToolStripMenuItem,
-            this.退出ToolStripMenuItem});
+            this.ShowToolStripMenuItem,
+            this.ExitToolStripMenuItem});
             this.contextMenuStrip1.Name = "contextMenuStrip1";
             this.contextMenuStrip1.Size = new System.Drawing.Size(145, 84);
             // 
-            // 显示ToolStripMenuItem
+            // ShowToolStripMenuItem
             // 
-            this.显示ToolStripMenuItem.Name = "显示ToolStripMenuItem";
-            this.显示ToolStripMenuItem.Size = new System.Drawing.Size(144, 40);
-            this.显示ToolStripMenuItem.Text = "显示";
-            this.显示ToolStripMenuItem.Click += new System.EventHandler(this.显示ToolStripMenuItem_Click);
+            this.ShowToolStripMenuItem.Name = "ShowToolStripMenuItem";
+            this.ShowToolStripMenuItem.Size = new System.Drawing.Size(144, 40);
+            this.ShowToolStripMenuItem.Text = "열기";
+            this.ShowToolStripMenuItem.Click += new System.EventHandler(this.ShowToolStripMenuItem_Click);
             // 
-            // 退出ToolStripMenuItem
+            // ExitToolStripMenuItem
             // 
-            this.退出ToolStripMenuItem.Name = "退出ToolStripMenuItem";
-            this.退出ToolStripMenuItem.Size = new System.Drawing.Size(144, 40);
-            this.退出ToolStripMenuItem.Text = "退出";
-            this.退出ToolStripMenuItem.Click += new System.EventHandler(this.退出ToolStripMenuItem_Click);
+            this.ExitToolStripMenuItem.Name = "ExitToolStripMenuItem";
+            this.ExitToolStripMenuItem.Size = new System.Drawing.Size(144, 40);
+            this.ExitToolStripMenuItem.Text = "종료";
+            this.ExitToolStripMenuItem.Click += new System.EventHandler(this.ExitToolStripMenuItem_Click);
             // 
             // checkBoxAutoStart
             // 
@@ -148,7 +148,7 @@ namespace Dalamud.Updater
             this.checkBoxAutoStart.Name = "checkBoxAutoStart";
             this.checkBoxAutoStart.Size = new System.Drawing.Size(237, 44);
             this.checkBoxAutoStart.TabIndex = 5;
-            this.checkBoxAutoStart.Text = "开机启动";
+            this.checkBoxAutoStart.Text = "부팅 시 자동 시작";
             this.checkBoxAutoStart.UseVisualStyleBackColor = true;
             this.checkBoxAutoStart.CheckedChanged += new System.EventHandler(this.checkBoxAutoStart_CheckedChanged);
             // 
@@ -168,7 +168,7 @@ namespace Dalamud.Updater
             this.delayLabel.Name = "delayLabel";
             this.delayLabel.Size = new System.Drawing.Size(129, 37);
             this.delayLabel.TabIndex = 10;
-            this.delayLabel.Text = "延迟注入";
+            this.delayLabel.Text = "주입 지연";
             this.delayLabel.Margin = new Padding(0, 6, 0, 0);
             // 
             // second
@@ -178,7 +178,7 @@ namespace Dalamud.Updater
             this.second.Name = "second";
             this.second.Size = new System.Drawing.Size(45, 37);
             this.second.TabIndex = 11;
-            this.second.Text = "秒";
+            this.second.Text = "초";
             this.second.Margin = new Padding(0, 6, 0, 0);
             // 
             // delayBox
@@ -224,9 +224,9 @@ namespace Dalamud.Updater
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(480, 44);
             this.label1.TabIndex = 14;
-            this.label1.Text = "自动注入黑屏请先尝试增加延迟！！";
+            this.label1.Text = "자동 주입 시 검은 화면이 뜨면 지연 시간을 늘려보세요.";
             this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.toolTip1.SetToolTip(this.label1, "别问了别问了");
+            this.toolTip1.SetToolTip(this.label1, "지연 시간을 늘려보세요.");
             // 
             // checkBoxSafeMode
             // 
@@ -236,8 +236,8 @@ namespace Dalamud.Updater
             this.checkBoxSafeMode.Name = "checkBoxSafeMode";
             this.checkBoxSafeMode.Size = new System.Drawing.Size(237, 44);
             this.checkBoxSafeMode.TabIndex = 15;
-            this.checkBoxSafeMode.Text = "禁用所有插件";
-            this.toolTip1.SetToolTip(this.checkBoxSafeMode, "禁用所有插件，以避免爆炸");
+            this.checkBoxSafeMode.Text = "모든 플러그인 비활성화";
+            this.toolTip1.SetToolTip(this.checkBoxSafeMode, "모든 플러그인을 비활성화합니다.");
             this.checkBoxSafeMode.UseVisualStyleBackColor = true;
             this.checkBoxSafeMode.CheckedChanged += new System.EventHandler(this.checkBox1_CheckedChanged);
             // 
@@ -320,7 +320,7 @@ namespace Dalamud.Updater
             this.labelVersion.Name = "labelVersion";
             this.labelVersion.Size = new System.Drawing.Size(262, 37);
             this.labelVersion.TabIndex = 1;
-            this.labelVersion.Text = "当前版本 : Unknown";
+            this.labelVersion.Text = "현재 버전 : Unknown";
             // 
             // buttonCheckForUpdate
             // 
@@ -331,7 +331,7 @@ namespace Dalamud.Updater
             this.buttonCheckForUpdate.Name = "buttonCheckForUpdate";
             this.buttonCheckForUpdate.Size = new System.Drawing.Size(486, 64);
             this.buttonCheckForUpdate.TabIndex = 0;
-            this.buttonCheckForUpdate.Text = "检查更新";
+            this.buttonCheckForUpdate.Text = "업데이트 확인";
             this.buttonCheckForUpdate.UseVisualStyleBackColor = true;
             this.buttonCheckForUpdate.Click += new System.EventHandler(this.ButtonCheckForUpdate_Click);
             // 
@@ -379,7 +379,7 @@ namespace Dalamud.Updater
             this.MinimumSize = new System.Drawing.Size(300, 540);
             this.Name = "FormMain";
             this.Padding = new System.Windows.Forms.Padding(8);
-            this.Text = "卫月更新器";
+            this.Text = "Dalamud 업데이터";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.FormMain_FormClosing);
             this.Load += new System.EventHandler(this.FormMain_Load);
             this.Disposed += new System.EventHandler(this.FormMain_Disposed);
@@ -408,8 +408,8 @@ namespace Dalamud.Updater
         private System.Windows.Forms.CheckBox checkBoxAutoInject;
         private System.Windows.Forms.NotifyIcon DalamudUpdaterIcon;
         private System.Windows.Forms.ContextMenuStrip contextMenuStrip1;
-        private System.Windows.Forms.ToolStripMenuItem 显示ToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem 退出ToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem ShowToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem ExitToolStripMenuItem;
         private System.Windows.Forms.CheckBox checkBoxAutoStart;
         private System.Windows.Forms.Label labelVer;
         private System.Windows.Forms.Label delayLabel;

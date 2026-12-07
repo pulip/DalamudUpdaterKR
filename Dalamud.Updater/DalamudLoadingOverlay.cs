@@ -38,21 +38,21 @@ namespace Dalamud.Updater
         {
             switch (progress)
             {
-                // 文本太长会一个字都不显示
+                // 텍스트가 너무 길면 아무것도 표시되지 않습니다.
                 case IDalamudLoadingOverlay.DalamudUpdateStep.Dalamud:
-                    OnStatusLabel?.Invoke("正在更新核心");
+                    OnStatusLabel?.Invoke("핵심 모듈 업데이트 중");
                     break;
 
                 case IDalamudLoadingOverlay.DalamudUpdateStep.Assets:
-                    OnStatusLabel?.Invoke("正在更新资源");
+                    OnStatusLabel?.Invoke("에셋 업데이트 중");
                     break;
 
                 case IDalamudLoadingOverlay.DalamudUpdateStep.Runtime:
-                    OnStatusLabel?.Invoke("正在更新运行库");
+                    OnStatusLabel?.Invoke("런타임 업데이트 중");
                     break;
 
                 case IDalamudLoadingOverlay.DalamudUpdateStep.Unavailable:
-                    OnStatusLabel?.Invoke("暂时无法使用");
+                    OnStatusLabel?.Invoke("일시적으로 사용할 수 없습니다");
                     break;
 
                 default:
