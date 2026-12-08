@@ -133,31 +133,40 @@ namespace Dalamud.Updater
 
         private string getVersion()
         {
-            var rgx = new Regex(@"^\d+\.\d+\.\d+\.\d+$");
-            var stgRgx = new Regex(@"^\d+\.\d+\.\d+\.\d+-\d*-[\da-fA-F]{7,40}$");
-            var di = new DirectoryInfo(Path.Combine(addonDirectory.FullName, "Hooks"));
+            // Accept both "15.0.4.2" and staging names like "15.0.4.2-11-g451b17c29".
+            var versionRgx = new Regex(@"^(\d+\.\d+\.\d+\.\d+)");
+            var hooks = new DirectoryInfo(Path.Combine(addonDirectory.FullName, "Hooks"));
             var version = new Version("0.0.0.0");
-            if (!di.Exists)
+
+            if (hooks.Exists)
+            {
+                foreach (var dir in hooks.GetDirectories("*", SearchOption.TopDirectoryOnly))
+                {
+                    var match = versionRgx.Match(dir.Name);
+                    if (!match.Success || !Version.TryParse(match.Groups[1].Value, out var parsed))
+                        continue;
+                    if (parsed > version)
+                        version = parsed;
+                }
+            }
+
+            if (version != new Version("0.0.0.0"))
                 return version.ToString();
-            var dirs = di.GetDirectories("*", SearchOption.TopDirectoryOnly).Where(dir => rgx.IsMatch(dir.Name)).ToArray();
-            bool releaseVersionExists = false;
-            foreach (var dir in dirs)
+
+            // Local portable build: only "dev" exists, so read the Dalamud assembly version.
+            var devDll = Path.Combine(hooks.FullName, "dev", "Dalamud.dll");
+            if (File.Exists(devDll))
             {
-                var newVersion = new Version(dir.Name);
-                if (newVersion > version)
+                try
                 {
-                    releaseVersionExists = true;
-                    version = newVersion;
+                    return AssemblyName.GetAssemblyName(devDll).Version?.ToString() ?? version.ToString();
+                }
+                catch
+                {
+                    // ignore and fall through
                 }
             }
-            if (!releaseVersionExists)
-            {
-                var stgDirs = di.GetDirectories("*", SearchOption.TopDirectoryOnly).Where(dir => stgRgx.IsMatch(dir.Name)).ToArray();
-                if (stgDirs.Length > 0)
-                {
-                    return stgDirs[0].Name;
-                }
-            }
+
             return version.ToString();
         }
 
